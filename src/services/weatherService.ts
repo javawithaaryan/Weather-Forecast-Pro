@@ -18,9 +18,20 @@ import {
   mapWeatherIcon,
 } from '@/utils/weatherHelpers';
 
-const API_KEY =
-  import.meta.env.VITE_OPENWEATHER_API_KEY || '78c23b8cf7cbbb4ee3f94a28a23e7fd1';
+const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
 const BASE_URL = 'https://api.openweathermap.org/data/2.5';
+
+/**
+ * Ensures that the OpenWeatherMap API key is present.
+ * Throws an error if the key is missing.
+ */
+function ensureApiKey() {
+  if (!API_KEY) {
+    throw new Error(
+      'VITE_OPENWEATHER_API_KEY is missing. Please set it in your environment variables.',
+    );
+  }
+}
 
 export type { CurrentWeather, HourlyForecast, DailyForecast, AirQuality, WeatherBundle };
 
@@ -228,6 +239,7 @@ export function evaluateAlerts(
 }
 
 export async function fetchWeatherByCity(city: string): Promise<WeatherBundle> {
+  ensureApiKey();
   const weatherRes = await axios.get<OwmWeatherResponse>(`${BASE_URL}/weather`, {
     params: { q: city, appid: API_KEY, units: 'metric' },
   });
@@ -242,6 +254,7 @@ export async function fetchWeatherByCoords(
   lon: number,
   existingWeather?: OwmWeatherResponse,
 ): Promise<WeatherBundle> {
+  ensureApiKey();
   const [weatherData, forecastRes, aqiRes] = await Promise.all([
     existingWeather
       ? Promise.resolve(existingWeather)
@@ -297,6 +310,7 @@ export function getDefaultAlertSettings(): AlertSettings {
 
 export async function searchCities(query: string): Promise<Array<{ name: string; country: string }>> {
   if (!query.trim()) return [];
+  ensureApiKey();
   const res = await axios.get<
     Array<{ name: string; country: string; state?: string }>
   >('https://api.openweathermap.org/geo/1.0/direct', {
