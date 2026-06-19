@@ -31,6 +31,18 @@ function ensureApiKey() {
 
 export type { CurrentWeather, HourlyForecast, DailyForecast, AirQuality, WeatherBundle };
 
+/**
+ * Validates that the OpenWeather API key is present.
+ * Throws an error if the key is missing or is the default placeholder.
+ */
+function ensureApiKey() {
+  if (!API_KEY || API_KEY === 'your_openweathermap_api_key' || API_KEY.trim() === '') {
+    throw new Error(
+      'OpenWeather API key is missing. Please set VITE_OPENWEATHER_API_KEY in your .env file.',
+    );
+  }
+}
+
 interface OwmWeatherResponse {
   cod: number;
   name: string;
